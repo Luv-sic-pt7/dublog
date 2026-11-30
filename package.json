@@ -7,6 +7,7 @@
     "start": "astro dev",
     "check": "astro check",
     "build": "astro build && pagefind --site dist",
+    "deploy": "pnpm build && rsync -avz --delete -e 'ssh -p 443' dist/ ubuntu@122.51.60.26:/var/www/blog/",
     "preview": "astro preview",
     "astro": "astro",
     "type-check": "tsc --noEmit --isolatedDeclarations",
