@@ -44,10 +44,15 @@ jobs:
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
         run: |
           PORT="${SERVER_PORT:-22}"
+          echo "Testing TCP connectivity to port 80..."
+          nc -zv -w 5 "$SERVER_HOST" 80 || echo "Port 80 unreachable from GitHub Actions"
+          echo "Testing TCP connectivity to SSH port ${PORT}..."
+          nc -zv -w 5 "$SERVER_HOST" "$PORT" || echo "SSH port ${PORT} unreachable from GitHub Actions"
+
           mkdir -p ~/.ssh
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
           rsync -avz --delete \
-            -e "ssh -i ~/.ssh/deploy_key -p ${PORT} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+            -e "ssh -i ~/.ssh/deploy_key -p ${PORT} -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
             dist/ "${SERVER_USER}@${SERVER_HOST}:/var/www/blog/"
